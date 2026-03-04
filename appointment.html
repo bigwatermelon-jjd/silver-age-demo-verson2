@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>万能预约台 - 银龄益栈</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+    <style>
+        body {
+            background: #fffaf0;
+            padding: 40px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        h1 {
+            color: #ff8c00;
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .section h2 {
+            color: #ff8c00;
+            font-size: 32px;
+            margin-bottom: 25px;
+        }
+        select, input[type="text"], textarea {
+            width: 100%;
+            padding: 18px;
+            font-size: 26px;
+            border: 2px solid #ffcc99;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        .submit-btn {
+            background: #4caf50;
+            color: white;
+            font-size: 30px;
+            padding: 20px 60px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 8px 25px rgba(76,175,80,0.4);
+            transition: all 0.3s;
+        }
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(76,175,80,0.6);
+        }
+        .appointments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .appointment-card {
+            background: #fffef5;
+            border-radius: 16px;
+            padding: 30px;
+            border: 2px solid #ffcc99;
+            position: relative;
+        }
+        .appointment-title {
+            font-size: 30px;
+            color: #ff8c00;
+            margin-bottom: 15px;
+        }
+        .appointment-info {
+            font-size: 24px;
+            color: #555;
+            margin-bottom: 15px;
+        }
+        .status {
+            font-size: 26px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .status-pending { color: #f39c12; }
+        .status-accepted { color: #27ae60; }
+        .status-completed { color: #7f8c8d; }
+        .back-btn {
+            margin-top: 60px;
+            font-size: 28px;
+            padding: 18px 60px;
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(78,205,196,0.4);
+        }
+    </style>
+</head>
+<body onload="checkLogin(); loadMyAppointments();">
+
+    <h1>万能预约台</h1>
+
+    <!-- 发布新预约 -->
+    <div class="section">
+        <h2>发布新预约</h2>
+        <form id="appointmentForm">
+            <select id="serviceType">
+                <option value="">请选择服务类型</option>
+                <option value="助餐">送餐上门</option>
+                <option value="助浴">助浴/助洁</option>
+                <option value="陪诊">陪诊就医</option>
+                <option value="维修">家政维修</option>
+                <option value="理发">预约理发</option>
+                <option value="其他">其他服务</option>
+            </select>
+
+            <input type="text" id="appointmentTime" placeholder="期望时间（如：明天上午10点）">
+
+            <textarea id="appointmentDesc" placeholder="详细描述您的需求（如：需要低糖餐，地址是...）"></textarea>
+
+            <button type="button" class="submit-btn" onclick="publishAppointment()">立即发布</button>
+        </form>
+    </div>
+
+    <!-- 我的预约列表 -->
+    <div class="section">
+        <h2>我的预约记录</h2>
+        <div class="appointments-list" id="appointmentsList"></div>
+        <p id="noAppointments" style="font-size:28px; color:#888; margin:60px 0; display:none;">
+            您还没有发布任何预约
+        </p>
+    </div>
+
+    <!-- 返回按钮 -->
+    <div style="text-align:center; margin-top:60px;">
+        <button class="back-btn" onclick="window.location.href='elderly.html';">
+            返回主菜单
+        </button>
+    </div>
+
+    <script>
+        let appointments = JSON.parse(localStorage.getItem('myAppointments')) || [];
+
+        function loadMyAppointments() {
+            const list = document.getElementById('appointmentsList');
+            const noMsg = document.getElementById('noAppointments');
+            list.innerHTML = '';
+
+            if (appointments.length === 0) {
+                noMsg.style.display = 'block';
+                return;
+            }
+
+            noMsg.style.display = 'none';
+
+            appointments.forEach((appt, index) => {
+                const card = document.createElement('div');
+                card.className = 'appointment-card';
+                card.innerHTML = `
+                    <div class="appointment-title">${appt.type}</div>
+                    <div class="appointment-info">期望时间：${appt.time}</div>
+                    <div class="appointment-info">需求描述：${appt.desc}</div>
+                    <div class="status ${appt.status === '待接单' ? 'status-pending' : 'status-accepted'}">
+                        状态：${appt.status || '待接单'} 
+                        ${appt.volunteer ? `（已接单：${appt.volunteer}）` : ''}
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function publishAppointment() {
+            const type = document.getElementById('serviceType').value;
+            const time = document.getElementById('appointmentTime').value.trim();
+            const desc = document.getElementById('appointmentDesc').value.trim();
+
+            if (!type || !time || !desc) {
+                alert('请填写完整信息');
+                return;
+            }
+
+            const newAppt = {
+                type,
+                time,
+                desc,
+                status: '待接单',
+                id: Date.now()  // 简单唯一ID
+            };
+
+            appointments.push(newAppt);
+            localStorage.setItem('myAppointments', JSON.stringify(appointments));
+
+            // 模拟：通知志愿者（实际可存到公共池）
+            alert('预约已发布！志愿者可接单');
+
+            // 清空表单
+            document.getElementById('serviceType').value = '';
+            document.getElementById('appointmentTime').value = '';
+            document.getElementById('appointmentDesc').value = '';
+
+            loadMyAppointments();
+        }
+
+        // 页面加载时显示列表
+        loadMyAppointments();
+    </script>
+
+</body>
+</html>

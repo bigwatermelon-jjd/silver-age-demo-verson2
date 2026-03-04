@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康档案云 - 银龄益栈</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+    <style>
+        body {
+            background: #fffaf0;
+            padding: 40px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        h1 {
+            color: #ff8c00;
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .intro {
+            font-size: 28px;
+            color: #555;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .health-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 35px;
+        }
+        .health-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .health-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: #ff8c00;
+        }
+        .health-title {
+            font-size: 32px;
+            color: #ff8c00;
+            margin-bottom: 15px;
+        }
+        .health-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .health-unit {
+            font-size: 28px;
+            color: #777;
+        }
+        .health-date {
+            font-size: 22px;
+            color: #888;
+            margin-top: 15px;
+        }
+        .developing {
+            background: #fff8e1;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 60px auto;
+            max-width: 700px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .developing h2 {
+            color: #ff8c00;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        .developing p {
+            font-size: 26px;
+            color: #555;
+            line-height: 1.6;
+        }
+        .back-btn {
+            margin-top: 60px;
+            font-size: 28px;
+            padding: 18px 60px;
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(78,205,196,0.4);
+            display: block;
+            margin: 60px auto 0;
+        }
+    </style>
+</head>
+<body onload="checkLogin();">
+
+    <h1>健康档案云</h1>
+    <p class="intro">您的健康数据由设备自动上传，随时查看</p>
+
+    <!-- 健康指标卡片 -->
+    <div class="health-cards">
+        <!-- 血压 -->
+        <div class="health-card">
+            <div class="health-icon">🩸</div>
+            <div class="health-title">血压</div>
+            <div class="health-value">118/78</div>
+            <div class="health-unit">mmHg</div>
+            <div class="health-date">最近测量：2026-03-03 09:30</div>
+        </div>
+
+        <!-- 血糖 -->
+        <div class="health-card">
+            <div class="health-icon">🍬</div>
+            <div class="health-title">空腹血糖</div>
+            <div class="health-value">5.6</div>
+            <div class="health-unit">mmol/L</div>
+            <div class="health-date">最近测量：2026-03-02 07:15</div>
+        </div>
+
+        <!-- 血脂（总胆固醇示例） -->
+        <div class="health-card">
+            <div class="health-icon">🧪</div>
+            <div class="health-title">总胆固醇</div>
+            <div class="health-value">4.2</div>
+            <div class="health-unit">mmol/L</div>
+            <div class="health-date">最近测量：2026-02-28</div>
+        </div>
+
+        <!-- 体重 -->
+        <div class="health-card">
+            <div class="health-icon">⚖️</div>
+            <div class="health-title">体重</div>
+            <div class="health-value">58.5</div>
+            <div class="health-unit">kg</div>
+            <div class="health-date">最近测量：2026-03-04 08:00</div>
+        </div>
+
+        <!-- 身高 -->
+        <div class="health-card">
+            <div class="health-icon">📏</div>
+            <div class="health-title">身高</div>
+            <div class="health-value">162</div>
+            <div class="health-unit">cm</div>
+            <div class="health-date">基础数据</div>
+        </div>
+
+        <!-- BMI（自动计算示例） -->
+        <div class="health-card">
+            <div class="health-icon">📊</div>
+            <div class="health-title">BMI（体质指数）</div>
+            <div class="health-value">22.3</div>
+            <div class="health-unit">正常范围</div>
+            <div class="health-date">基于身高162cm、体重58.5kg</div>
+        </div>
+    </div>
+
+    <!-- 开发中提示 -->
+    <div class="developing">
+        <h2>功能开发中</h2>
+        <p>
+            未来将支持：<br>
+            • 智能设备（手环/血压计）自动同步上传<br>
+            • 历史曲线图查看趋势<br>
+            • 用药提醒 & 异常预警推送<br>
+            • 社区医生/子女授权查看<br>
+            • 健康风险评估报告
+        </p>
+        <p style="margin-top:30px; font-size:26px; color:#888;">
+            当前数据为模拟展示，实际使用时将由后台自动采集
+        </p>
+    </div>
+
+    <!-- 返回按钮 -->
+    <button class="back-btn" onclick="window.location.href='elderly.html';">
+        返回主菜单
+    </button>
+
+</body>
+</html>

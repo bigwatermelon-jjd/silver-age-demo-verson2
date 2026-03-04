@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务评价 - 银龄益栈</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+    <style>
+        body {
+            background: #fffaf0;
+            padding: 40px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        h1 {
+            color: #ff8c00;
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .reviews-list {
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+        }
+        .review-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .service-info {
+            font-size: 28px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+        .service-type {
+            font-size: 32px;
+            color: #ff8c00;
+            margin-bottom: 10px;
+        }
+        .status {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+        .status-completed { color: #27ae60; }
+        .status-pending { color: #f39c12; }
+        .rate-stars {
+            font-size: 50px;
+            color: #ddd;
+            cursor: pointer;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .rate-stars span {
+            transition: all 0.2s;
+        }
+        .rate-stars span.filled {
+            color: #ffcc00;
+        }
+        textarea {
+            width: 100%;
+            padding: 18px;
+            font-size: 24px;
+            border: 2px solid #ffcc99;
+            border-radius: 12px;
+            height: 120px;
+            margin-bottom: 25px;
+            resize: vertical;
+        }
+        .submit-review {
+            background: #4caf50;
+            color: white;
+            font-size: 28px;
+            padding: 18px 60px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(76,175,80,0.4);
+            transition: all 0.3s;
+            width: 100%;
+        }
+        .submit-review:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(76,175,80,0.6);
+        }
+        .rated-info {
+            font-size: 26px;
+            color: #27ae60;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .back-btn {
+            margin-top: 60px;
+            font-size: 28px;
+            padding: 18px 60px;
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(78,205,196,0.4);
+        }
+    </style>
+</head>
+<body onload="checkLogin(); loadReviews();">
+
+    <h1>服务评价</h1>
+
+    <div class="reviews-list" id="reviewsList"></div>
+
+    <p id="noReviews" style="font-size:28px; color:#888; margin:80px 0; text-align:center; display:none;">
+        暂无已完成的服务可评价
+    </p>
+
+    <!-- 返回按钮 -->
+    <div style="text-align:center; margin-top:60px;">
+        <button class="back-btn" onclick="window.location.href='elderly.html';">
+            返回主菜单
+        </button>
+    </div>
+
+    <script>
+        // 模拟已完成的服务记录（实际从预约数据中筛选 status: '已完成'）
+        // 这里用 localStorage 模拟，真实项目可从 'myAppointments' 过滤
+        let completedServices = JSON.parse(localStorage.getItem('completedServices')) || [
+            { id: 1, type: '助餐服务', time: '2026-03-03 上午10点', desc: '低糖营养餐', status: '已完成', volunteer: '志愿者小李', rating: 0, comment: '' },
+            { id: 2, type: '陪诊就医', time: '2026-03-01 下午2点', desc: '去医院复查', status: '已完成', volunteer: '志愿者小王', rating: 0, comment: '' }
+        ];
+
+        function loadReviews() {
+            const list = document.getElementById('reviewsList');
+            const noReviewsMsg = document.getElementById('noReviews');
+            list.innerHTML = '';
+
+            if (completedServices.length === 0) {
+                noReviewsMsg.style.display = 'block';
+                return;
+            }
+
+            noReviewsMsg.style.display = 'none';
+
+            completedServices.forEach((service) => {
+                const card = document.createElement('div');
+                card.className = 'review-card';
+                card.innerHTML = `
+                    <div class="service-type">${service.type}</div>
+                    <div class="service-info">时间：${service.time}</div>
+                    <div class="service-info">志愿者：${service.volunteer}</div>
+                    <div class="service-info">描述：${service.desc}</div>
+                    <div class="status status-completed">状态：已完成</div>
+
+                    ${service.rating > 0 ? `
+                        <div class="rated-info">
+                            您的评价：${'★'.repeat(service.rating)}${'☆'.repeat(5 - service.rating)} (${service.rating}星)<br>
+                            评价内容：${service.comment || '无文字评价'}
+                        </div>
+                    ` : `
+                        <div class="rate-stars" id="stars-${service.id}">
+                            <span onclick="rateService(${service.id}, 1)">☆</span>
+                            <span onclick="rateService(${service.id}, 2)">☆</span>
+                            <span onclick="rateService(${service.id}, 3)">☆</span>
+                            <span onclick="rateService(${service.id}, 4)">☆</span>
+                            <span onclick="rateService(${service.id}, 5)">☆</span>
+                        </div>
+                        <textarea id="comment-${service.id}" placeholder="请输入您的评价（选填）"></textarea>
+                        <button class="submit-review" onclick="submitReview(${service.id})">提交评价</button>
+                    `}
+                `;
+                list.appendChild(card);
+
+                // 如果已评价，高亮星星
+                if (service.rating > 0) {
+                    highlightStars(service.id, service.rating);
+                }
+            });
+        }
+
+        function highlightStars(id, rating) {
+            const stars = document.querySelectorAll(`#stars-${id} span`);
+            stars.forEach((star, index) => {
+                star.className = (index < rating) ? 'filled' : '';
+                star.textContent = (index < rating) ? '★' : '☆';
+            });
+        }
+
+        function rateService(id, rating) {
+            highlightStars(id, rating);
+            // 临时保存评分（提交时才真正保存）
+            const card = document.querySelector(`#stars-${id}`).parentElement;
+            card.dataset.rating = rating;
+        }
+
+        function submitReview(id) {
+            const rating = parseInt(document.querySelector(`#stars-${id}`).parentElement.dataset.rating) || 0;
+            const comment = document.getElementById(`comment-${id}`).value.trim();
+
+            if (rating === 0) {
+                alert('请至少选择1星评价');
+                return;
+            }
+
+            // 更新数据
+            const service = completedServices.find(s => s.id === id);
+            if (service) {
+                service.rating = rating;
+                service.comment = comment;
+                localStorage.setItem('completedServices', JSON.stringify(completedServices));
+                alert('评价提交成功！感谢您的反馈～');
+                loadReviews();  // 刷新列表，显示已评价状态
+            }
+        }
+
+        // 页面加载
+        loadReviews();
+        // 标记预约为已完成，并转移到评价列表
+function completeAppointment(id) {
+    const apptIndex = appointments.findIndex(a => a.id === id);
+    if (apptIndex === -1) return;
+
+    if (confirm('确认服务已完成？完成后可去评价打分')) {
+        const appt = appointments[apptIndex];
+        appt.status = '已完成';
+
+        // 转移到 completedServices（供评价页面使用）
+        let completed = JSON.parse(localStorage.getItem('completedServices')) || [];
+        completed.push({
+            ...appt,
+            rating: 0,
+            comment: ''
+        });
+        localStorage.setItem('completedServices', JSON.stringify(completed));
+
+        // 更新预约列表
+        localStorage.setItem('myAppointments', JSON.stringify(appointments));
+        loadMyAppointments();
+        alert('服务已标记完成！请去“服务评价”页面打分～');
+    }
+}
+
+// 跳转去评价（如果已完成）
+function goToReview(id) {
+    // 可以记录当前评价的服务ID（可选）
+    localStorage.setItem('currentReviewId', id);
+    window.location.href = 'review.html';
+}
+    </script>
+
+</body>
+</html>

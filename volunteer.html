@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>志愿者中心 - 银龄益栈</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+    <style>
+        body {
+            background: linear-gradient(to bottom, #f0f8ff 0%, #e6f2ff 100%);
+            padding: 40px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        h1 {
+            color: #1e90ff;
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+        .welcome {
+            font-size: 28px;
+            color: #333;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px;
+            flex: 1;
+        }
+        .grid-item {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(30,144,255,0.1);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            border: 2px solid #1e90ff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .grid-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(30,144,255,0.25);
+        }
+        .grid-icon {
+            font-size: 70px;
+            margin-bottom: 20px;
+            color: #1e90ff;
+        }
+        .grid-title {
+            font-size: 32px;
+            color: #1e90ff;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+        .grid-desc {
+            font-size: 22px;
+            color: #555;
+            line-height: 1.5;
+        }
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px 0;
+        }
+        footer button {
+            font-size: 26px;
+            padding: 16px 50px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 0 20px;
+            transition: all 0.3s;
+        }
+        #logoutBtn {
+            background: #ff6b6b;
+            color: white;
+        }
+        #logoutBtn:hover {
+            background: #e74c3c;
+        }
+        #homeBtn {
+            background: #4ecdc4;
+            color: white;
+        }
+        #homeBtn:hover {
+            background: #45b7a5;
+        }
+    </style>
+</head>
+<body onload="checkLogin();">
+
+    <header>
+        <h1>志愿者中心</h1>
+        <p class="welcome">欢迎，<span id="currentUserDisplay" style="color:#1e90ff;">志愿者</span>！</p>
+    </header>
+
+    <div class="grid-container">
+<div class="grid-item" onclick="window.location.href='my-tasks.html';">
+    <div class="grid-icon">📋</div>
+    <div class="grid-title">我的任务</div>
+    <div class="grid-desc">查看已接受/已完成任务</div>
+</div>
+
+        <!-- 2. 我的积分 -->
+        <div class="grid-item" onclick="window.location.href='exchange.html';">
+            <div class="grid-icon">🎁</div>
+            <div class="grid-title">我的积分</div>
+            <div class="grid-desc">当前积分：<span id="pointsMini">0</span> 分<br>点击查看/兑换奖励</div>
+        </div>
+
+        <!-- 3. 专业人才库（点击跳转到录入页面） -->
+<div class="grid-item" onclick="window.location.href='profile-edit.html';">
+    <div class="grid-icon">🎓</div>
+    <div class="grid-title">专业人才库</div>
+    <div class="grid-desc">完善姓名、年龄、大学、特长、爱好、荣誉</div>
+</div>
+
+        <!-- 4. 智能派单 -->
+        <div class="grid-item" onclick="alert('功能开发中...\\n系统自动推送匹配任务');">
+            <div class="grid-icon">🤖</div>
+            <div class="grid-title">智能派单</div>
+            <div class="grid-desc">自动匹配老人需求与你的时间/技能</div>
+        </div>
+
+        <div class="grid-item" onclick="window.location.href='task-center.html';">
+    <div class="grid-icon">🔍</div>
+    <div class="grid-title">任务大厅</div>
+    <div class="grid-desc">浏览老人发布的需求，一键接取</div>
+    </div>
+
+        <!-- 6. 服务全记录 -->
+        <div class="grid-item" onclick="alert('功能开发中...\\n查看轨迹、时长、互评');">
+            <div class="grid-icon">📊</div>
+            <div class="grid-title">服务全记录</div>
+            <div class="grid-desc">GPS轨迹 + 服务时长 + 双方互评</div>
+        </div>
+
+        <!-- 7. 第二课堂对接 -->
+        <div class="grid-item" onclick="alert('功能开发中...\\n时长自动换学分');">
+            <div class="grid-icon">📚</div>
+            <div class="grid-title">第二课堂对接</div>
+            <div class="grid-desc">服务时长同步至学校系统</div>
+        </div>
+
+        <!-- 8. 技能银行 -->
+        <div class="grid-item" onclick="alert('功能开发中...\\n预约银发课堂，学习时长计入档案');">
+            <div class="grid-icon">🧠</div>
+            <div class="grid-title">技能银行</div>
+            <div class="grid-desc">学非遗、学书法，代际学习</div>
+        </div>
+
+        <!-- 9. 实习直通车 -->
+        <div class="grid-item" onclick="alert('功能开发中...\\n超100小时优先实习');">
+            <div class="grid-icon">💼</div>
+            <div class="grid-title">实习直通车</div>
+            <div class="grid-desc">优秀志愿者优先实习机会</div>
+        </div>
+    </div>
+
+    <!-- 底部操作按钮 -->
+    <footer>
+        <button id="logoutBtn" onclick="logout()">
+            退出登录
+        </button>
+        <button id="homeBtn" onclick="window.location.href='index.html';">
+            返回首页
+        </button>
+    </footer>
+
+    <!-- 当前用户名显示 + 积分小更新 -->
+    <script>
+        const user = localStorage.getItem("currentUser") || "志愿者";
+        document.getElementById("currentUserDisplay").textContent = user;
+
+        // 积分小显示（可选，如果需要实时更新）
+        function updatePointsMini() {
+            const points = localStorage.getItem('points') || 0;
+            document.getElementById('pointsMini').textContent = points;
+        }
+        updatePointsMini();
+    </script>
+
+</body>
+</html>

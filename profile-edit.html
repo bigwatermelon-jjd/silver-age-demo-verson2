@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>完善个人信息 - 银龄益栈</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+    <style>
+        body {
+            background: linear-gradient(to bottom, #f0f8ff 0%, #e6f2ff 100%);
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        h1 {
+            color: #1e90ff;
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 10px 40px rgba(30,144,255,0.1);
+        }
+        label {
+            display: block;
+            font-size: 26px;
+            color: #333;
+            margin: 20px 0 8px;
+            font-weight: 500;
+        }
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 18px;
+            font-size: 24px;
+            border: 2px solid #1e90ff;
+            border-radius: 12px;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 20px;
+            font-size: 30px;
+            background: linear-gradient(135deg, #1e90ff, #4dabf7);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(30,144,255,0.4);
+            transition: all 0.3s;
+            margin-top: 30px;
+        }
+        .submit-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(30,144,255,0.6);
+        }
+        .info-display {
+            background: #f0f8ff;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 40px;
+            border: 2px dashed #1e90ff;
+        }
+        .info-item {
+            font-size: 26px;
+            margin: 15px 0;
+            color: #333;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #1e90ff;
+        }
+        .back-btn {
+            margin-top: 60px;
+            font-size: 28px;
+            padding: 18px 60px;
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(78,205,196,0.4);
+            display: block;
+            margin: 60px auto 0;
+        }
+    </style>
+</head>
+<body onload="loadProfile(); checkLogin();">
+
+    <h1>完善个人信息</h1>
+
+    <!-- 已填写信息展示（如果有） -->
+    <div id="profileDisplay" class="info-display" style="display:none;">
+        <h2 style="color:#1e90ff; margin-bottom:20px;">您当前的信息</h2>
+        <div class="info-item"><span class="info-label">姓名：</span> <span id="displayName"></span></div>
+        <div class="info-item"><span class="info-label">年龄：</span> <span id="displayAge"></span></div>
+        <div class="info-item"><span class="info-label">大学：</span> <span id="displayUniversity"></span></div>
+        <div class="info-item"><span class="info-label">特长：</span> <span id="displaySkills"></span></div>
+        <div class="info-item"><span class="info-label">爱好：</span> <span id="displayHobbies"></span></div>
+        <div class="info-item"><span class="info-label">荣誉：</span> <span id="displayHonors"></span></div>
+        <button class="submit-btn" onclick="editProfile()" style="margin-top:30px; background:#f39c12;">
+            修改信息
+        </button>
+    </div>
+
+    <!-- 填写/编辑表单 -->
+    <div class="form-container" id="profileForm">
+        <label for="name">姓名</label>
+        <input type="text" id="name" placeholder="请输入真实姓名">
+
+        <label for="age">年龄</label>
+        <input type="number" id="age" placeholder="请输入年龄" min="18" max="60">
+
+        <label for="university">就读大学</label>
+        <input type="text" id="university" placeholder="例如：北京师范大学">
+
+        <label for="skills">特长（多个用逗号分隔）</label>
+        <input type="text" id="skills" placeholder="例如：临床医学、急救护理、心理咨询">
+
+        <label for="hobbies">爱好</label>
+        <input type="text" id="hobbies" placeholder="例如：摄影、书法、跑步">
+
+        <label for="honors">获得过的荣誉</label>
+        <textarea id="honors" placeholder="例如：国家励志奖学金、校三好学生、志愿者优秀个人..."></textarea>
+
+        <button class="submit-btn" onclick="saveProfile()">
+            提交个人信息
+        </button>
+    </div>
+
+    <!-- 返回按钮 -->
+    <button class="back-btn" onclick="window.location.href='volunteer.html';">
+        返回志愿者中心
+    </button>
+
+    <script>
+        function loadProfile() {
+            const profile = JSON.parse(localStorage.getItem('volunteerProfile'));
+            if (profile) {
+                document.getElementById('profileDisplay').style.display = 'block';
+                document.getElementById('profileForm').style.display = 'none';
+
+                document.getElementById('displayName').textContent = profile.name || '未填写';
+                document.getElementById('displayAge').textContent = profile.age || '未填写';
+                document.getElementById('displayUniversity').textContent = profile.university || '未填写';
+                document.getElementById('displaySkills').textContent = profile.skills || '未填写';
+                document.getElementById('displayHobbies').textContent = profile.hobbies || '未填写';
+                document.getElementById('displayHonors').textContent = profile.honors || '未填写';
+            } else {
+                document.getElementById('profileDisplay').style.display = 'none';
+                document.getElementById('profileForm').style.display = 'block';
+            }
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('name').value.trim();
+            const age = document.getElementById('age').value.trim();
+            const university = document.getElementById('university').value.trim();
+            const skills = document.getElementById('skills').value.trim();
+            const hobbies = document.getElementById('hobbies').value.trim();
+            const honors = document.getElementById('honors').value.trim();
+
+            if (!name || !age || !university) {
+                alert('请至少填写姓名、年龄和大学');
+                return;
+            }
+
+            const profile = { name, age, university, skills, hobbies, honors };
+            localStorage.setItem('volunteerProfile', JSON.stringify(profile));
+
+            alert('个人信息提交成功！');
+            loadProfile();
+        }
+
+        function editProfile() {
+            document.getElementById('profileDisplay').style.display = 'none';
+            document.getElementById('profileForm').style.display = 'block';
+
+            const profile = JSON.parse(localStorage.getItem('volunteerProfile'));
+            if (profile) {
+                document.getElementById('name').value = profile.name || '';
+                document.getElementById('age').value = profile.age || '';
+                document.getElementById('university').value = profile.university || '';
+                document.getElementById('skills').value = profile.skills || '';
+                document.getElementById('hobbies').value = profile.hobbies || '';
+                document.getElementById('honors').value = profile.honors || '';
+            }
+        }
+    </script>
+
+</body>
+</html>

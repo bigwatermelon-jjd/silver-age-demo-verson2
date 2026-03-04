@@ -1,0 +1,84 @@
+body {
+    font-family: Arial, sans-serif;
+    font-size: 24px; /* 大字体，便于老人阅读 */
+    background-color: #fffaf0; /* 温暖背景色 */
+    color: #333;
+    margin: 20px;
+    text-align: center;
+    line-height: 1.5; /* 增加行间距 */
+}
+
+h1 {
+    font-size: 36px;
+    color: #ff9900; /* 橙色主题 */
+}
+
+.btn {
+    padding: 20px 40px;
+    font-size: 28px;
+    background-color: #ff9900;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin: 10px;
+    border-radius: 8px; /* 圆角，便于点击 */
+}
+
+.btn:hover {
+    background-color: #e68a00; /* 悬停效果 */
+}
+
+form {
+    margin: 20px;
+}
+
+input, select {
+    font-size: 24px;
+    padding: 10px;
+    width: 80%;
+    margin-bottom: 10px;
+    border: 2px solid #ff9900;
+    border-radius: 4px;
+}
+
+#tasks, #points {
+    font-size: 26px;
+    margin-top: 20px;
+    text-align: left;
+}
+
+.task-item {
+    background: #f9f9f9;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+.login-container {
+    max-width: 500px;
+    margin: 60px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.login-container h1 {
+    margin-bottom: 30px;
+}
+
+input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    font-size: 24px;
+    border: 2px solid #ff9900;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.error {
+    color: red;
+    font-size: 22px;
+    margin: 10px 0;
+}

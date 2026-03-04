@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务中心 - 银龄益栈</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+    <style>
+        body {
+            background: linear-gradient(to bottom, #f0f8ff 0%, #e6f2ff 100%);
+            padding: 40px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        h1 {
+            color: #1e90ff;
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+        }
+        .task-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 35px rgba(30,144,255,0.1);
+            border-left: 8px solid #1e90ff;
+            transition: all 0.3s ease;
+        }
+        .task-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(30,144,255,0.25);
+        }
+        .task-type {
+            font-size: 34px;
+            color: #1e90ff;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .task-info {
+            font-size: 24px;
+            color: #555;
+            margin-bottom: 12px;
+        }
+        .accept-btn {
+            background: #27ae60;
+            color: white;
+            font-size: 28px;
+            padding: 18px 60px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 8px 25px rgba(39,174,96,0.4);
+            transition: all 0.3s;
+            width: 100%;
+        }
+        .accept-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(39,174,96,0.6);
+        }
+        .accept-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .no-tasks {
+            font-size: 30px;
+            color: #888;
+            text-align: center;
+            margin: 100px 0;
+        }
+        .back-btn {
+            margin-top: 60px;
+            font-size: 28px;
+            padding: 18px 60px;
+            background: #1e90ff;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(30,144,255,0.4);
+            display: block;
+            margin: 60px auto 0;
+        }
+    </style>
+</head>
+<body onload="checkLogin(); loadPublicTasks();">
+
+    <h1>任务中心</h1>
+
+    <div id="taskList" class="task-list"></div>
+    <p id="noTasks" class="no-tasks" style="display:none;">当前暂无老人发布的任务</p>
+
+    <!-- 返回按钮 -->
+    <button class="back-btn" onclick="window.location.href='volunteer.html';">
+        返回志愿者面板
+    </button>
+
+    <script>
+        // 读取老人发布的预约（从万能预约台的 'myAppointments' 中筛选待接单的）
+        function loadPublicTasks() {
+            const list = document.getElementById('taskList');
+            const noTasksMsg = document.getElementById('noTasks');
+            list.innerHTML = '';
+
+            // 假设老人发布的预约存入 'myAppointments'
+            let publicTasks = JSON.parse(localStorage.getItem('myAppointments')) || [];
+
+            // 只显示状态为 '待接单' 的任务
+            publicTasks = publicTasks.filter(task => task.status === '待接单');
+
+            if (publicTasks.length === 0) {
+                noTasksMsg.style.display = 'block';
+                return;
+            }
+
+            noTasksMsg.style.display = 'none';
+
+            publicTasks.forEach((task, index) => {
+                const card = document.createElement('div');
+                card.className = 'task-card';
+                card.innerHTML = `
+                    <div class="task-type">${task.type}</div>
+                    <div class="task-info">需求描述：${task.desc}</div>
+                    <div class="task-info">期望时间：${task.time || '未指定'}</div>
+                    <div class="task-info">地址：${task.address || '未填写'}</div>
+                    <div class="task-info">发布老人：匿名（模拟ID：老人${task.id || '001'})</div>
+                    <button class="accept-btn" onclick="acceptTask(${index})">
+                        接取任务
+                    </button>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function acceptTask(index) {
+            if (confirm('确认接取这个任务？')) {
+                // 从公共池（myAppointments）中移除
+                let publicTasks = JSON.parse(localStorage.getItem('myAppointments')) || [];
+                const task = publicTasks.splice(index, 1)[0];
+
+                // 更新老人端状态为“已接单”
+                task.status = '已接单';
+                task.volunteer = localStorage.getItem('currentUser') || '匿名志愿者';
+                publicTasks.push(task); // 放回去（老人能看到已接单）
+                localStorage.setItem('myAppointments', JSON.stringify(publicTasks));
+
+                // 加入志愿者的已接受任务
+                let accepted = JSON.parse(localStorage.getItem('acceptedTasks')) || [];
+                accepted.push(task);
+                localStorage.setItem('acceptedTasks', JSON.stringify(accepted));
+
+                alert('任务接取成功！请尽快联系老人完成服务');
+                loadPublicTasks();  // 刷新列表，该任务消失
+            }
+        }
+    </script>
+
+</body>
+</html>

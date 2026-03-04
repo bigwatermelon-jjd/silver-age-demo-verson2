@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>银龄益栈 - 高校志愿赋能的社区养老新范式</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(to bottom, #fffaf0 0%, #fff0e0 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* 英雄区 */
+        .hero {
+            background: linear-gradient(135deg, #ffe4c4 0%, #fffaf0 100%);
+            padding: 100px 20px 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(255,140,0,0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: 60px;
+            font-weight: 700;
+            color: #ff8c00;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 10px rgba(255,140,0,0.2);
+        }
+        .hero .subtitle {
+            font-size: 32px;
+            color: #ff6600;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+        .hero p {
+            font-size: 24px;
+            max-width: 900px;
+            margin: 0 auto 40px;
+            color: #555;
+        }
+
+        /* 功能卡片 */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            padding: 0 20px;
+            max-width: 1200px;
+            margin: 0 auto 80px;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        .feature-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 50px rgba(255,140,0,0.25);
+        }
+        .feature-card::before {
+            content: "";
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,140,0,0.06) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+        .feature-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: #ff8c00;
+        }
+        .feature-card h3 {
+            font-size: 32px;
+            color: #ff8c00;
+            margin-bottom: 16px;
+        }
+        .feature-card p {
+            font-size: 20px;
+            color: #666;
+        }
+
+        /* CTA 按钮 */
+        .cta-container {
+            text-align: center;
+            margin: 60px 0 100px;
+        }
+        .cta-btn {
+            display: inline-block;
+            padding: 28px 80px;
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            border-radius: 60px;
+            text-decoration: none;
+            box-shadow: 0 12px 40px rgba(76,175,80,0.4);
+            transition: all 0.4s ease;
+        }
+        .cta-btn:hover {
+            transform: translateY(-6px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(76,175,80,0.5);
+        }
+
+        /* 页脚 */
+        footer {
+            background: #2c2c2c;
+            color: #ddd;
+            text-align: center;
+            padding: 30px 20px;
+            font-size: 18px;
+            margin-top: 80px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 48px; }
+            .hero .subtitle { font-size: 28px; }
+            .hero p { font-size: 20px; }
+            .cta-btn { padding: 24px 60px; font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <h1>银龄益栈</h1>
+    <div class="subtitle">高校志愿赋能 · 商业生态反哺</div>
+    <p>让每一位银发长者享有有温度、有尊严的智慧养老生活</p>
+    <p>依托北京师范大学跨学科团队，精准填补精神慰藉、数字反哺、社会参与三大空白</p>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <div class="feature-icon">🤝</div>
+        <h3>志愿赋能</h3>
+        <p>高校大学生提供低成本、高信任陪伴<br>精神支持、数字教学、兴趣活动一站式解决</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">⏱️</div>
+        <h3>时间银行</h3>
+        <p>志愿服务量化为不可篡改数字积分<br>在商圈无缝兑换商品/服务，实现价值闭环</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🌱</div>
+        <h3>轻资产生态</h3>
+        <p>嵌入社区驿站 + 微信小程序 + IoT一键呼叫<br>首年覆盖5000+老人，5年内服务10万+长者</p>
+    </div>
+</div>
+
+<div class="cta-container">
+    <a href="login.html" class="cta-btn">进入系统 → 立即体验</a>
+</div>
+
+<footer>
+    © 2026 银龄益栈 项目组 | 北京师范大学 | “挑战杯”参赛项目<br>
+    致力于让养老更有温度，让志愿更有价值
+</footer>
+
+</body>
+</html>

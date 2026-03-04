@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>紧急呼叫通讯录 - 银龄益栈</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+    <style>
+        body {
+            background: #fffaf0;
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            text-align: center;
+        }
+        h1 {
+            color: #ff8c00;
+            font-size: 42px;
+            margin-bottom: 30px;
+        }
+        .add-btn {
+            background: #4caf50;
+            color: white;
+            font-size: 32px;
+            padding: 20px 60px;
+            border: none;
+            border-radius: 50px;
+            margin-bottom: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(76,175,80,0.4);
+            transition: all 0.3s;
+        }
+        .add-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 35px rgba(76,175,80,0.6);
+        }
+        .contacts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .contact-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            position: relative;
+            transition: all 0.3s;
+        }
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        .contact-name {
+            font-size: 32px;
+            color: #ff8c00;
+            margin-bottom: 10px;
+        }
+        .contact-phone {
+            font-size: 28px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+        .call-btn {
+            background: #e74c3c;
+            color: white;
+            font-size: 30px;
+            padding: 20px 50px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(231,76,60,0.4);
+            transition: all 0.3s;
+            width: 100%;
+        }
+        .call-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(231,76,60,0.6);
+        }
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #999;
+            color: white;
+            font-size: 18px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .no-contacts {
+            font-size: 28px;
+            color: #888;
+            margin: 60px 0;
+        }
+        .back-btn {
+            margin-top: 60px;
+            font-size: 28px;
+            padding: 18px 60px;
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(78,205,196,0.4);
+        }
+    </style>
+</head>
+<body onload="loadContacts(); checkLogin();">
+
+    <h1>紧急呼叫通讯录</h1>
+
+    <button class="add-btn" onclick="showAddForm()">+ 添加紧急联系人</button>
+
+    <!-- 添加联系人表单（隐藏式弹窗） -->
+    <div id="addForm" style="display:none; background:white; border-radius:20px; padding:40px; margin:30px auto; max-width:500px; box-shadow:0 10px 40px rgba(0,0,0,0.1);">
+        <h2 style="color:#ff8c00; margin-bottom:30px;">添加联系人</h2>
+        <input type="text" id="contactName" placeholder="姓名（如：女儿小明）" style="width:100%; padding:18px; font-size:26px; border:2px solid #ffcc99; border-radius:12px; margin-bottom:20px;">
+        <input type="text" id="contactPhone" placeholder="手机号码（如：138xxxxxxxx）" style="width:100%; padding:18px; font-size:26px; border:2px solid #ffcc99; border-radius:12px; margin-bottom:30px;">
+        <button style="background:#4caf50; color:white; font-size:28px; padding:16px 50px; border:none; border-radius:12px; cursor:pointer;" onclick="addContact()">确认添加</button>
+        <button style="background:#999; color:white; margin-left:20px; font-size:28px; padding:16px 40px; border:none; border-radius:12px; cursor:pointer;" onclick="hideAddForm()">取消</button>
+    </div>
+
+    <!-- 联系人列表 -->
+    <div class="contacts-list" id="contactsList"></div>
+
+    <p id="noContacts" class="no-contacts" style="display:none;">暂无紧急联系人，请点击上方添加</p>
+
+    <!-- 返回按钮 -->
+    <button class="back-btn" onclick="window.location.href='elderly.html';">
+        返回主菜单
+    </button>
+
+    <script>
+        let contacts = JSON.parse(localStorage.getItem('emergencyContacts')) || [];
+
+        function loadContacts() {
+            const list = document.getElementById('contactsList');
+            const noContactsMsg = document.getElementById('noContacts');
+            list.innerHTML = '';
+
+            if (contacts.length === 0) {
+                noContactsMsg.style.display = 'block';
+                return;
+            }
+
+            noContactsMsg.style.display = 'none';
+
+            contacts.forEach((contact, index) => {
+                const card = document.createElement('div');
+                card.className = 'contact-card';
+                card.innerHTML = `
+                    <div class="contact-name">${contact.name}</div>
+                    <div class="contact-phone">${contact.phone}</div>
+                    <button class="call-btn" onclick="callContact('${contact.phone}')">一键呼叫</button>
+                    <button class="delete-btn" onclick="deleteContact(${index})">×</button>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function showAddForm() {
+            if (contacts.length >= 5) {
+                alert('最多添加 5 位紧急联系人');
+                return;
+            }
+            document.getElementById('addForm').style.display = 'block';
+        }
+
+        function hideAddForm() {
+            document.getElementById('addForm').style.display = 'none';
+            document.getElementById('contactName').value = '';
+            document.getElementById('contactPhone').value = '';
+        }
+
+        function addContact() {
+            const name = document.getElementById('contactName').value.trim();
+            const phone = document.getElementById('contactPhone').value.trim();
+
+            if (!name || !phone) {
+                alert('请填写姓名和手机号码');
+                return;
+            }
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                alert('请输入正确的手机号码（11位）');
+                return;
+            }
+
+            contacts.push({ name, phone });
+            localStorage.setItem('emergencyContacts', JSON.stringify(contacts));
+            hideAddForm();
+            loadContacts();
+            alert('添加成功！');
+        }
+
+        function deleteContact(index) {
+            if (confirm('确定删除这位联系人吗？')) {
+                contacts.splice(index, 1);
+                localStorage.setItem('emergencyContacts', JSON.stringify(contacts));
+                loadContacts();
+            }
+        }
+
+        function callContact(phone) {
+            alert(`模拟拨打紧急联系人：${phone}\n（实际应用中会直接呼叫）`);
+            // 真实拨打：window.location.href = 'tel:' + phone;
+        }
+
+        // 页面加载时显示列表
+        loadContacts();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>十维服务大厅 - 银龄益栈</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+    <style>
+        body {
+            background: #fffaf0;
+            padding: 30px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            text-align: center;
+        }
+        h1 {
+            color: #ff8c00;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .subtitle {
+            font-size: 28px;
+            color: #555;
+            margin-bottom: 50px;
+        }
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px;
+            margin: 0 auto;
+        }
+        .service-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 25px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(255,140,0,0.25);
+            border-color: #ff8c00;
+        }
+        .service-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: #ff8c00;
+        }
+        .service-title {
+            font-size: 32px;
+            color: #ff8c00;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+        .service-desc {
+            font-size: 22px;
+            color: #666;
+            line-height: 1.5;
+        }
+        .back-btn {
+            margin-top: 70px;
+            font-size: 28px;
+            padding: 18px 60px;
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(78,205,196,0.4);
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 15px 40px rgba(78,205,196,0.6);
+        }
+    </style>
+</head>
+<body onload="checkLogin();">
+
+    <h1>十维服务大厅</h1>
+    <p class="subtitle">一键找到您需要的服务</p>
+
+    <div class="service-grid">
+        <!-- 1. 助餐服务 -->
+        <div class="service-card" onclick="window.location.href='meal-service.html';">
+            <div class="service-icon">🍲</div>
+            <div class="service-title">助餐服务</div>
+            <div class="service-desc">送餐上门、营养搭配、定时提醒</div>
+        </div>
+
+        <!-- 2. 助浴/助洁 -->
+        <div class="service-card" onclick="window.location.href='cleaning-service.html';">
+            <div class="service-icon">🛁</div>
+            <div class="service-title">助浴助洁</div>
+            <div class="service-desc">上门协助洗澡、居家清洁整理</div>
+        </div>
+
+        <!-- 3. 陪诊就医 -->
+        <div class="service-card" onclick="window.location.href='medical-accompany.html';">
+            <div class="service-icon">🏥</div>
+            <div class="service-title">陪诊就医</div>
+            <div class="service-desc">挂号、取药、医生沟通全程陪同</div>
+        </div>
+
+        <!-- 4. 精神陪伴 -->
+        <div class="service-card" onclick="window.location.href='emotional-support.html';">
+            <div class="service-icon">🤗</div>
+            <div class="service-title">精神陪伴</div>
+            <div class="service-desc">聊天解闷、散步、节日陪伴</div>
+        </div>
+
+        <!-- 5. 数字反哺 -->
+        <div class="service-card" onclick="window.location.href='digital-help.html';">
+            <div class="service-icon">📱</div>
+            <div class="service-title">数字反哺</div>
+            <div class="service-desc">教用智能手机、微信支付、视频通话</div>
+        </div>
+
+        <!-- 6. 健康监测 -->
+        <div class="service-card" onclick="window.location.href='health-monitor.html';">
+            <div class="service-icon">❤️</div>
+            <div class="service-title">健康监测</div>
+            <div class="service-desc">血压血糖记录、用药提醒、体检报告</div>
+        </div>
+
+        <!-- 7. 家政维修 -->
+        <div class="service-card" onclick="window.location.href='home-repair.html';">
+            <div class="service-icon">🔧</div>
+            <div class="service-title">家政维修</div>
+            <div class="service-desc">水电维修、家电清洗、小型家居改造</div>
+        </div>
+
+        <!-- 8. 文娱活动 -->
+        <div class="service-card" onclick="window.location.href='cultural-activities.html';">
+            <div class="service-icon">🎭</div>
+            <div class="service-title">文娱活动</div>
+            <div class="service-desc">兴趣班、旅游门票、老年大学报名</div>
+        </div>
+
+        <!-- 9. 紧急呼叫通讯录 -->
+        <div class="service-card" onclick="window.location.href='emergency-contacts.html';">
+            <div class="service-icon">📞</div>
+            <div class="service-title">紧急呼叫</div>
+            <div class="service-desc">一键联系子女、社区、120、志愿者</div>
+        </div>
+
+        <!-- 10. 政策直通车 -->
+        <div class="service-card" onclick="window.location.href='policy.html';">
+            <div class="service-icon">📢</div>
+            <div class="service-title">政策直通车</div>
+            <div class="service-desc">养老补贴、医疗报销、政策查询</div>
+        </div>
+    </div>
+
+    <!-- 返回按钮 -->
+    <div style="margin: 80px 0; text-align: center;">
+        <button class="back-btn" onclick="window.location.href='elderly.html';">
+            返回主菜单
+        </button>
+    </div>
+
+</body>
+</html>

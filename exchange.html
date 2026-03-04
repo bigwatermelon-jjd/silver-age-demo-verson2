@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>积分兑换中心 - 银龄益栈</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+    <style>
+        body {
+            background: #fffaf0;
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            text-align: center;
+        }
+        .points-header {
+            background: #fff8e1;
+            border-radius: 24px;
+            padding: 40px 20px;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .points-header h2 {
+            color: #ff8c00;
+            font-size: 48px;
+            margin: 0 0 15px;
+        }
+        .points-header p {
+            font-size: 28px;
+            color: #4caf50;
+            margin: 0;
+            font-weight: bold;
+        }
+        .goods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin: 0 auto;
+            max-width: 1100px;
+        }
+        .goods-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        .goods-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        .goods-title {
+            color: #ff8c00;
+            font-size: 32px;
+            margin: 0 0 10px;
+        }
+        .goods-points {
+            font-size: 26px;
+            color: #555;
+            margin: 0 0 25px;
+        }
+        .exchange-btn {
+            background: #4caf50;
+            color: white;
+            font-size: 24px;
+            padding: 14px 60px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .exchange-btn:hover {
+            background: #45a049;
+            transform: scale(1.08);
+        }
+        /* 左下角浮动返回按钮（动态文本） */
+        .back-float {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            z-index: 999;
+            background: #4ecdc4;
+            color: white;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 8px 25px rgba(78,205,196,0.4);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+        .back-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(78,205,196,0.6);
+        }
+    </style>
+</head>
+<body onload="showPoints()">
+
+    <!-- 顶部积分大卡片 -->
+    <div class="points-header">
+        <h2>当前积分: <span id="points">0</span></h2>
+        <p>积分越多，奖励越丰富哦！</p>
+    </div>
+
+    <!-- 商品网格 -->
+    <div class="goods-grid">
+        <div class="goods-card">
+            <div class="goods-title">咖啡券</div>
+            <div class="goods-points">10 积分</div>
+            <button class="exchange-btn" onclick="tryExchange(10, '咖啡券')">立即兑换</button>
+        </div>
+
+        <div class="goods-card">
+            <div class="goods-title">超市折扣券</div>
+            <div class="goods-points">20 积分</div>
+            <button class="exchange-btn" onclick="tryExchange(20, '超市折扣券')">立即兑换</button>
+        </div>
+
+        <div class="goods-card">
+            <div class="goods-title">文旅门票</div>
+            <div class="goods-points">30 积分</div>
+            <button class="exchange-btn" onclick="tryExchange(30, '文旅门票')">立即兑换</button>
+        </div>
+
+        <div class="goods-card">
+            <div class="goods-title">理发券</div>
+            <div class="goods-points">15 积分</div>
+            <button class="exchange-btn" onclick="tryExchange(15, '理发券')">立即兑换</button>
+        </div>
+    </div>
+
+    <!-- 左下角浮动动态返回按钮 -->
+    <button id="dynamicBackBtn" class="back-float">
+        ← 返回我的面板
+    </button>
+
+    <!-- 动态设置返回按钮的文本和跳转目标 -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const role = localStorage.getItem("currentRole");
+            const btn = document.getElementById("dynamicBackBtn");
+
+            if (role === "elderly") {
+                btn.textContent = "← 返回老人中心";
+                btn.onclick = function() {
+                    window.location.href = "elderly.html";
+                };
+            } 
+            else if (role === "volunteer") {
+                btn.textContent = "← 返回志愿者中心";
+                btn.onclick = function() {
+                    window.location.href = "volunteer.html";
+                };
+            } 
+            else {
+                // 默认或管理员/未登录
+                btn.textContent = "← 返回首页";
+                btn.onclick = function() {
+                    window.location.href = "index.html";
+                };
+            }
+        });
+    </script>
+
+</body>
+</html>

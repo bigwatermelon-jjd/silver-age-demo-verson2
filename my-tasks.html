@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的任务 - 银龄益栈</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+    <style>
+        body {
+            background: linear-gradient(to bottom, #f0f8ff 0%, #e6f2ff 100%);
+            padding: 40px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        h1 {
+            color: #1e90ff;
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        .tab-btn {
+            padding: 16px 50px;
+            font-size: 26px;
+            background: #e0f2ff;
+            border: 2px solid #1e90ff;
+            color: #1e90ff;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 12px 12px 0 0;
+            margin: 0 10px;
+        }
+        .tab-btn.active {
+            background: #1e90ff;
+            color: white;
+        }
+        .tab-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(30,144,255,0.1);
+        }
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .task-card {
+            background: #f8fbff;
+            border-radius: 16px;
+            padding: 30px;
+            border-left: 8px solid #1e90ff;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(30,144,255,0.2);
+        }
+        .task-type {
+            font-size: 32px;
+            color: #1e90ff;
+            margin-bottom: 15px;
+        }
+        .task-info {
+            font-size: 24px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+        .complete-btn {
+            background: #27ae60;
+            color: white;
+            font-size: 26px;
+            padding: 16px 50px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 6px 20px rgba(39,174,96,0.3);
+            transition: all 0.3s;
+        }
+        .complete-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(39,174,96,0.5);
+        }
+        .completed-info {
+            font-size: 26px;
+            color: #27ae60;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .no-tasks {
+            font-size: 28px;
+            color: #888;
+            text-align: center;
+            margin: 80px 0;
+        }
+        .back-btn {
+            margin-top: 60px;
+            font-size: 28px;
+            padding: 18px 60px;
+            background: #1e90ff;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(30,144,255,0.4);
+            display: block;
+            margin: 60px auto 0;
+        }
+        /* 任务详情弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 40px;
+            color: #aaa;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: #333;
+        }
+    </style>
+</head>
+<body onload="checkLogin(); loadMyTasks();">
+
+    <h1>我的任务</h1>
+
+    <!-- Tab 切换 -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('pending')">待完成</button>
+        <button class="tab-btn" onclick="showTab('completed')">已完成</button>
+    </div>
+
+    <!-- 任务列表 -->
+    <div class="tab-content">
+        <div id="pendingTab" class="task-list"></div>
+        <div id="completedTab" class="task-list" style="display:none;"></div>
+        <p id="noPending" class="no-tasks" style="display:none;">暂无待完成任务</p>
+        <p id="noCompleted" class="no-tasks" style="display:none;">暂无已完成任务</p>
+    </div>
+
+    <!-- 返回按钮 -->
+    <button class="back-btn" onclick="window.location.href='volunteer.html';">
+        返回志愿者中心
+    </button>
+
+    <!-- 任务详情弹窗 -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle" style="color:#1e90ff; margin-bottom:20px;"></h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let acceptedTasks = JSON.parse(localStorage.getItem('acceptedTasks')) || [];
+        let completedTasks = JSON.parse(localStorage.getItem('completedTasks')) || [];
+
+        function loadMyTasks() {
+            const pendingList = document.getElementById('pendingTab');
+            const completedList = document.getElementById('completedTab');
+            const noPending = document.getElementById('noPending');
+            const noCompleted = document.getElementById('noCompleted');
+
+            pendingList.innerHTML = '';
+            completedList.innerHTML = '';
+
+            // 待完成任务
+            if (acceptedTasks.length === 0) {
+                noPending.style.display = 'block';
+            } else {
+                noPending.style.display = 'none';
+                acceptedTasks.forEach((task, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'task-card';
+                    card.onclick = () => showTaskDetail(task, index, 'pending');
+                    card.innerHTML = `
+                        <div class="task-type">${task.type}</div>
+                        <div class="task-info">需求：${task.desc.substring(0, 50)}${task.desc.length > 50 ? '...' : ''}</div>
+                        <div class="task-info">期望时间：${task.time || '未指定'}</div>
+                        <div class="task-info">地址：${task.address || '未填写'}</div>
+                        <button class="complete-btn" onclick="event.stopPropagation(); completeTask(${index});">
+                            标记为已完成
+                        </button>
+                    `;
+                    pendingList.appendChild(card);
+                });
+            }
+
+            // 已完成任务
+            if (completedTasks.length === 0) {
+                noCompleted.style.display = 'block';
+            } else {
+                noCompleted.style.display = 'none';
+                completedTasks.forEach((task) => {
+                    const card = document.createElement('div');
+                    card.className = 'task-card';
+                    card.onclick = () => showTaskDetail(task, null, 'completed');
+                    card.innerHTML = `
+                        <div class="task-type">${task.type}</div>
+                        <div class="task-info">需求：${task.desc.substring(0, 50)}${task.desc.length > 50 ? '...' : ''}</div>
+                        <div class="task-info">完成时间：${task.completedAt}</div>
+                        <div class="completed-info">已完成（+10 积分）</div>
+                    `;
+                    completedList.appendChild(card);
+                });
+            }
+        }
+
+        // 显示任务详情弹窗
+        function showTaskDetail(task, index, tab) {
+            const modal = document.getElementById('taskModal');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+
+            title.textContent = task.type;
+            content.innerHTML = `
+                <p style="font-size:26px; margin:15px 0;"><strong>需求描述：</strong> ${task.desc}</p>
+                <p style="font-size:26px; margin:15px 0;"><strong>期望时间：</strong> ${task.time || '未指定'}</p>
+                <p style="font-size:26px; margin:15px 0;"><strong>地址：</strong> ${task.address || '未填写'}</p>
+                ${tab === 'pending' ? `
+                    <button class="complete-btn" onclick="completeTask(${index}); closeModal();">
+                        标记为已完成
+                    </button>
+                ` : `
+                    <p style="font-size:26px; color:#27ae60; margin-top:30px;">已完成于 ${task.completedAt}</p>
+                `}
+            `;
+
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('taskModal').style.display = 'none';
+        }
+
+        function completeTask(index) {
+            if (confirm('确认任务已完成？完成后将获得积分')) {
+                const task = acceptedTasks.splice(index, 1)[0];
+                task.completedAt = new Date().toLocaleString();
+
+                // 加积分（志愿者获得积分）
+                let points = parseInt(localStorage.getItem('points')) || 0;
+                points += 10;
+                localStorage.setItem('points', points);
+
+                // 移到已完成列表
+                completedTasks.push(task);
+                localStorage.setItem('acceptedTasks', JSON.stringify(acceptedTasks));
+                localStorage.setItem('completedTasks', JSON.stringify(completedTasks));
+
+                alert('任务已完成！积分 +10');
+                loadMyTasks();
+                showPoints();  // 如果主面板有积分显示，更新它
+            }
+        }
+
+        function showTab(tab) {
+            document.getElementById('pendingTab').style.display = tab === 'pending' ? 'block' : 'none';
+            document.getElementById('completedTab').style.display = tab === 'completed' ? 'block' : 'none';
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 关闭弹窗时点击外部
+        window.onclick = function(event) {
+            const modal = document.getElementById('taskModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // 页面加载
+        loadMyTasks();
+    </script>
+
+</body>
+</html>

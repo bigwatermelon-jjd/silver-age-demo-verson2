@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>银龄益栈 - 欢迎登录</title>
+    <script src="scripts.js" defer></script>
+    <style>
+        body {
+            background: linear-gradient(to bottom, #fff8e1 0%, #fffaf0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 30px;
+            font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 32px;
+            padding: 60px 40px;
+            width: 100%;
+            max-width: 540px;
+            box-shadow: 0 15px 40px rgba(255,140,0,0.15);
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff8c00;
+            font-size: 52px;
+            margin-bottom: 50px;
+            font-weight: bold;
+        }
+
+        label {
+            display: block;
+            font-size: 32px;
+            color: #444;
+            margin: 35px 0 15px;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 24px 20px;
+            font-size: 32px;
+            border: 3px solid #ffcc99;
+            border-radius: 16px;
+            box-sizing: border-box;
+            background: #fffaf5;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: #ff8c00;
+            outline: none;
+            box-shadow: 0 0 0 5px rgba(255,140,0,0.2);
+        }
+
+        .login-btn {
+            margin-top: 60px;
+            width: 100%;
+            padding: 28px;
+            font-size: 36px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ff8c00, #ffaa44);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255,140,0,0.3);
+            transition: all 0.4s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 50px rgba(255,140,0,0.5);
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 28px;
+            margin: 30px 0;
+            min-height: 36px;
+        }
+
+        .test-hint {
+            margin-top: 60px;
+            padding: 30px;
+            background: #fffef5;
+            border-radius: 20px;
+            border: 2px dashed #ffcc99;
+            font-size: 26px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .test-hint strong {
+            color: #ff8c00;
+            font-size: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .login-box {
+                padding: 50px 30px;
+            }
+            h1 { font-size: 44px; }
+            label, input, .login-btn, .test-hint { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-box">
+    <h1>欢迎使用银龄益栈</h1>
+
+    <label for="username">用户名</label>
+    <input type="text" id="username" placeholder="请输入用户名" autocomplete="off">
+
+    <label for="password">密码</label>
+    <input type="password" id="password" placeholder="请输入密码">
+
+    <button class="login-btn" onclick="autoLogin()">登录</button>
+
+    <p id="errorMsg" class="error"></p>
+
+    <div class="test-hint">
+        测试账号（直接复制使用）：<br><br>
+        <strong>老人</strong>： user1 / 123<br>
+        <strong>志愿者</strong>： vol1 / 456<br>
+        <strong>管理员</strong>： admin / 999<br><br>
+        <span style="font-size:24px; color:#777;">系统会自动识别您的身份并进入相应界面</span>
+    </div>
+</div>
+
+<script>
+    function autoLogin() {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const errorMsg = document.getElementById("errorMsg");
+
+        if (!username || !password) {
+            errorMsg.textContent = "请输入用户名和密码";
+            return;
+        }
+
+        // 账号密码对应表（可放在 scripts.js 里，这里直接写方便测试）
+        const users = {
+            "user1":   { password: "123", role: "elderly"   },
+            "vol1":    { password: "456", role: "volunteer" },
+            "admin":   { password: "999", role: "admin"     }
+        };
+
+        const userInfo = users[username];
+
+        if (userInfo && userInfo.password === password) {
+            // 登录成功，保存状态
+            localStorage.setItem("isLoggedIn", "true");
+            localStorage.setItem("currentUser", username);
+            localStorage.setItem("currentRole", userInfo.role);
+
+            // 根据角色自动跳转
+            if (userInfo.role === "elderly") {
+                window.location.href = "elderly.html";
+            } else if (userInfo.role === "volunteer") {
+                window.location.href = "volunteer.html";
+            } else if (userInfo.role === "admin") {
+                window.location.href = "admin.html";
+            }
+        } else {
+            errorMsg.textContent = "用户名或密码错误";
+        }
+    }
+</script>
+
+</body>
+</html>
